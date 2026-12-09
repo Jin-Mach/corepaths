@@ -2,14 +2,16 @@ import sys
 from pathlib import Path
 from threading import RLock
 
+from corepaths.paths.core_path import CorePath
+
 
 class RootProvider:
-    _ROOT: Path | None = None
+    _ROOT: CorePath | None = None
     _LOCK = RLock()
     _ERROR: Exception | None = None
 
     @classmethod
-    def initialize(cls, project_path: Path) -> Path | None:
+    def initialize(cls, project_path: Path) -> CorePath | None:
         with cls._LOCK:
             try:
                 if cls.is_root_valid():
@@ -28,8 +30,8 @@ class RootProvider:
                     root_path = project_path
                 if not root_path.is_dir():
                     raise ValueError("Root path must be a directory.")
-                cls._ROOT = root_path
-                return root_path
+                cls._ROOT = CorePath(root_path)
+                return cls._ROOT
             except Exception as e:
                 cls._ERROR = e
                 return None
@@ -45,7 +47,7 @@ class RootProvider:
             return cls._ERROR
 
     @classmethod
-    def get_root_path(cls) -> Path:
+    def get_root_path(cls) -> CorePath:
         with cls._LOCK:
             root = cls._ROOT
             if root is None or not root.is_dir():
