@@ -1,3 +1,7 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "corepaths"
 version = "0.1.0"
@@ -6,8 +10,12 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/corepaths"]
 
 [tool.ruff.lint]
 ignore = ["BLE001"]
