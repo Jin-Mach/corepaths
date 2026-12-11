@@ -1,0 +1,84 @@
+from collections.abc import Generator
+from pathlib import Path
+
+import pytest
+
+from corepaths.paths.core_path import CorePath
+from corepaths.root.root_provider import RootProvider
+
+
+@pytest.fixture(autouse=True)
+def reset_root_provider() -> Generator[None]:
+    RootProvider._reset()
+    yield
+    RootProvider._reset()
+
+
+@pytest.mark.parametrize(
+    "root_state, expected",
+    [
+        ("none", False),
+        ("invalid", False),
+        ("valid", True),
+    ],
+    ids=["none", "invalid", "valid"],
+)
+def test_is_root_valid(tmp_path: Path, root_state: str, expected: bool) -> None:
+    if root_state == "none":
+        RootProvider._ROOT = None
+    elif root_state == "invalid":
+        test_path = tmp_path / "test_file"
+        test_path.touch()
+        RootProvider._ROOT = CorePath(test_path)
+    elif root_state == "valid":
+        test_path = tmp_path / "test_dir"
+        test_path.mkdir()
+        RootProvider._ROOT = CorePath(test_path)
+    assert RootProvider.is_root_valid() == expected
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        None,
+        Exception("test error"),
+    ],
+    ids=[
+        "None",
+        "Exception",
+    ],
+)
+def test_root_last_error(error: Exception | None) -> None:
+    RootProvider._ERROR = error
+    assert RootProvider.root_last_error() is error
+
+
+@pytest.mark.parametrize(
+    "root_state",
+    [
+        "none",
+        "invalid",
+    ],
+    ids=[
+        "none",
+        "invalid",
+    ],
+)
+def test_get_root_path_error(tmp_path: Path, root_state: str) -> None:
+    if root_state == "none":
+        RootProvider._ROOT = None
+    else:
+        test_path = tmp_path / "test_file"
+        test_path.touch()
+        RootProvider._ROOT = CorePath(test_path)
+    with pytest.raises(RuntimeError):
+        RootProvider.get_root_path()
+
+
+def test_get_root_path_valid(tmp_path: Path) -> None:
+    test_path = tmp_path / "test_dir"
+    test_path.mkdir()
+    RootProvider._ROOT = CorePath(test_path)
+    root_path = RootProvider.get_root_path()
+    assert isinstance(root_path, CorePath)
+    assert root_path == test_path
