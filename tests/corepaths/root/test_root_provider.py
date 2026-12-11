@@ -82,3 +82,45 @@ def test_get_root_path_valid(tmp_path: Path) -> None:
     root_path = RootProvider.get_root_path()
     assert isinstance(root_path, CorePath)
     assert root_path == test_path
+
+
+def test_initialize_valid(tmp_path: Path) -> None:
+    test_path = tmp_path / "test_dir"
+    test_path.mkdir()
+    root = RootProvider.initialize(test_path)
+    assert RootProvider.get_root_path() == test_path
+    assert isinstance(root, CorePath)
+    assert root == test_path
+
+
+def test_initialize_is_initialized(tmp_path: Path) -> None:
+    test_path = tmp_path / "test_dir"
+    test_path.mkdir()
+    RootProvider._ROOT = CorePath(test_path)
+    assert RootProvider.get_root_path() == test_path
+    assert RootProvider.initialize(test_path) is None
+    assert RootProvider.get_root_path() == test_path
+    error = RootProvider.root_last_error()
+    assert isinstance(error, RuntimeError)
+
+
+def test_initialize_invalid_path() -> None:
+    test_path = "test_file"
+    assert RootProvider.initialize(test_path) is None
+    error = RootProvider.root_last_error()
+    assert isinstance(error, TypeError)
+
+
+def test_initialize_not_dir_path(tmp_path: Path) -> None:
+    test_path = tmp_path / "test_file"
+    test_path.touch()
+    assert RootProvider.initialize(test_path) is None
+    error = RootProvider.root_last_error()
+    assert isinstance(error, ValueError)
+
+
+def test_initialize_not_existing_dir(tmp_path: Path) -> None:
+    test_path = tmp_path / "missing_dir"
+    assert RootProvider.initialize(test_path) is None
+    error = RootProvider.root_last_error()
+    assert isinstance(error, ValueError)
