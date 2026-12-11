@@ -142,3 +142,20 @@ def test_initialize_nutika(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
     assert root == nuitka_path
     assert RootProvider.get_root_path() == nuitka_path
     assert RootProvider.root_last_error() is None
+
+
+def test_initialize_pyinstaller(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+    project_path = tmp_path / "project_dir"
+    project_path.mkdir()
+    pyinstaller_path = project_path / "pyinstaller_dir"
+    pyinstaller_path.mkdir()
+    executable = pyinstaller_path / "app.exe"
+    module = sys.modules[RootProvider.__module__]
+    monkeypatch.delitem(module.__dict__, "__compiled__", raising=False)
+    monkeypatch.setattr(sys, "executable", str(executable))
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    root = RootProvider.initialize(project_path)
+    assert isinstance(root, CorePath)
+    assert root == pyinstaller_path
+    assert RootProvider.get_root_path() == pyinstaller_path
+    assert RootProvider.root_last_error() is None
