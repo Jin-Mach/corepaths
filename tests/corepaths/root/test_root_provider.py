@@ -1,7 +1,10 @@
+import sys
 from collections.abc import Generator
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from pytest import MonkeyPatch
 
 from corepaths.paths.core_path import CorePath
 from corepaths.root.root_provider import RootProvider
@@ -124,3 +127,18 @@ def test_initialize_not_existing_dir(tmp_path: Path) -> None:
     assert RootProvider.initialize(test_path) is None
     error = RootProvider.root_last_error()
     assert isinstance(error, ValueError)
+
+
+def test_initialize_nutika(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+    project_path = tmp_path / "project_dir"
+    project_path.mkdir()
+    nuitka_path = project_path / "nuitka_dir"
+    nuitka_path.mkdir()
+    compiled = SimpleNamespace(containing_dir=nuitka_path)
+    module = sys.modules[RootProvider.__module__]
+    monkeypatch.setitem(module.__dict__, "__compiled__", compiled)
+    root = RootProvider.initialize(project_path)
+    assert isinstance(root, CorePath)
+    assert root == nuitka_path
+    assert RootProvider.get_root_path() == nuitka_path
+    assert RootProvider.root_last_error() is None
