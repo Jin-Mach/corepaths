@@ -41,22 +41,6 @@ def test_is_root_valid(tmp_path: Path, root_state: str, expected: bool) -> None:
 
 
 @pytest.mark.parametrize(
-    "error",
-    [
-        None,
-        Exception("test error"),
-    ],
-    ids=[
-        "None",
-        "Exception",
-    ],
-)
-def test_root_last_error(error: Exception | None) -> None:
-    RootProvider._ERROR = error
-    assert RootProvider.root_last_error() is error
-
-
-@pytest.mark.parametrize(
     "root_state",
     [
         "none",
@@ -90,10 +74,11 @@ def test_get_root_path_valid(tmp_path: Path) -> None:
 def test_initialize_valid(tmp_path: Path) -> None:
     test_path = tmp_path / "test_dir"
     test_path.mkdir()
-    root = RootProvider.initialize(test_path)
-    assert RootProvider.get_root_path() == test_path
+    root, error = RootProvider.initialize(test_path)
     assert isinstance(root, CorePath)
     assert root == test_path
+    assert error is None
+    assert RootProvider.get_root_path() == test_path
 
 
 def test_initialize_is_initialized(tmp_path: Path) -> None:
@@ -101,31 +86,30 @@ def test_initialize_is_initialized(tmp_path: Path) -> None:
     test_path.mkdir()
     RootProvider._ROOT = CorePath(test_path)
     assert RootProvider.get_root_path() == test_path
-    assert RootProvider.initialize(test_path) is None
-    assert RootProvider.get_root_path() == test_path
-    error = RootProvider.root_last_error()
+    root, error = RootProvider.initialize(test_path)
+    assert root is None
     assert isinstance(error, RuntimeError)
+    assert RootProvider.get_root_path() == test_path
 
 
 def test_initialize_invalid_path() -> None:
-    test_path = "test_file"
-    assert RootProvider.initialize(test_path) is None
-    error = RootProvider.root_last_error()
+    root, error = RootProvider.initialize("test_file")
+    assert root is None
     assert isinstance(error, TypeError)
 
 
 def test_initialize_not_dir_path(tmp_path: Path) -> None:
     test_path = tmp_path / "test_file"
     test_path.touch()
-    assert RootProvider.initialize(test_path) is None
-    error = RootProvider.root_last_error()
+    root, error = RootProvider.initialize(test_path)
+    assert root is None
     assert isinstance(error, ValueError)
 
 
 def test_initialize_not_existing_dir(tmp_path: Path) -> None:
     test_path = tmp_path / "missing_dir"
-    assert RootProvider.initialize(test_path) is None
-    error = RootProvider.root_last_error()
+    root, error = RootProvider.initialize(test_path)
+    assert root is None
     assert isinstance(error, ValueError)
 
 
@@ -137,11 +121,11 @@ def test_initialize_nutika(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
     compiled = SimpleNamespace(containing_dir=nuitka_path)
     module = sys.modules[RootProvider.__module__]
     monkeypatch.setitem(module.__dict__, "__compiled__", compiled)
-    root = RootProvider.initialize(project_path)
+    root, error = RootProvider.initialize(project_path)
     assert isinstance(root, CorePath)
     assert root == nuitka_path
+    assert error is None
     assert RootProvider.get_root_path() == nuitka_path
-    assert RootProvider.root_last_error() is None
 
 
 def test_initialize_pyinstaller(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
@@ -154,8 +138,8 @@ def test_initialize_pyinstaller(tmp_path: Path, monkeypatch: MonkeyPatch) -> Non
     monkeypatch.delitem(module.__dict__, "__compiled__", raising=False)
     monkeypatch.setattr(sys, "executable", str(executable))
     monkeypatch.setattr(sys, "frozen", True, raising=False)
-    root = RootProvider.initialize(project_path)
+    root, error = RootProvider.initialize(project_path)
     assert isinstance(root, CorePath)
     assert root == pyinstaller_path
+    assert error is None
     assert RootProvider.get_root_path() == pyinstaller_path
-    assert RootProvider.root_last_error() is None
