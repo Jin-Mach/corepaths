@@ -5,7 +5,10 @@ build-backend = "hatchling.build"
 [project]
 name = "corepaths"
 version = "0.1.0"
+readme = "README.md"
 requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
 
 [dependency-groups]
