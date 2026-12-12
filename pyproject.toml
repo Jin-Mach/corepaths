@@ -6,6 +6,9 @@ build-backend = "hatchling.build"
 name = "corepaths"
 version = "0.1.0"
 readme = "README.md"
+authors = [
+    { name = "Jindřich Machytka", email = "ji82ma@seznam.cz" }
+]
 requires-python = ">=3.14"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -19,6 +22,10 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/corepaths"]
+
+[project.urls]
+Homepage = "https://github.com/Jin-Mach/corepaths"
+Repository = "https://github.com/Jin-Mach/corepaths"
 
 [tool.ruff.lint]
 ignore = ["BLE001"]
