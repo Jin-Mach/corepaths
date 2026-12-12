@@ -26,7 +26,7 @@ def reset_root_provider() -> Generator[None]:
     ],
     ids=["none", "invalid", "valid"],
 )
-def test_is_root_valid(tmp_path: Path, root_state: str, expected: bool) -> None:
+def test_is_valid(tmp_path: Path, root_state: str, expected: bool) -> None:
     if root_state == "none":
         RootProvider._ROOT = None
     elif root_state == "invalid":
@@ -37,7 +37,7 @@ def test_is_root_valid(tmp_path: Path, root_state: str, expected: bool) -> None:
         test_path = tmp_path / "test_dir"
         test_path.mkdir()
         RootProvider._ROOT = CorePath(test_path)
-    assert RootProvider.is_root_valid() == expected
+    assert RootProvider.is_valid() == expected
 
 
 @pytest.mark.parametrize(
@@ -51,7 +51,7 @@ def test_is_root_valid(tmp_path: Path, root_state: str, expected: bool) -> None:
         "invalid",
     ],
 )
-def test_get_root_path_error(tmp_path: Path, root_state: str) -> None:
+def test_get_path_error(tmp_path: Path, root_state: str) -> None:
     if root_state == "none":
         RootProvider._ROOT = None
     else:
@@ -59,14 +59,14 @@ def test_get_root_path_error(tmp_path: Path, root_state: str) -> None:
         test_path.touch()
         RootProvider._ROOT = CorePath(test_path)
     with pytest.raises(RuntimeError):
-        RootProvider.get_root_path()
+        RootProvider.get_path()
 
 
-def test_get_root_path_valid(tmp_path: Path) -> None:
+def test_get_path_valid(tmp_path: Path) -> None:
     test_path = tmp_path / "test_dir"
     test_path.mkdir()
     RootProvider._ROOT = CorePath(test_path)
-    root_path = RootProvider.get_root_path()
+    root_path = RootProvider.get_path()
     assert isinstance(root_path, CorePath)
     assert root_path == test_path
 
@@ -78,18 +78,18 @@ def test_initialize_valid(tmp_path: Path) -> None:
     assert isinstance(root, CorePath)
     assert root == test_path
     assert error is None
-    assert RootProvider.get_root_path() == test_path
+    assert RootProvider.get_path() == test_path
 
 
 def test_initialize_is_initialized(tmp_path: Path) -> None:
     test_path = tmp_path / "test_dir"
     test_path.mkdir()
     RootProvider._ROOT = CorePath(test_path)
-    assert RootProvider.get_root_path() == test_path
+    assert RootProvider.get_path() == test_path
     root, error = RootProvider.initialize(test_path)
     assert root is None
     assert isinstance(error, RuntimeError)
-    assert RootProvider.get_root_path() == test_path
+    assert RootProvider.get_path() == test_path
 
 
 def test_initialize_invalid_path() -> None:
@@ -125,7 +125,7 @@ def test_initialize_nutika(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
     assert isinstance(root, CorePath)
     assert root == nuitka_path
     assert error is None
-    assert RootProvider.get_root_path() == nuitka_path
+    assert RootProvider.get_path() == nuitka_path
 
 
 def test_initialize_pyinstaller(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
@@ -142,4 +142,4 @@ def test_initialize_pyinstaller(tmp_path: Path, monkeypatch: MonkeyPatch) -> Non
     assert isinstance(root, CorePath)
     assert root == pyinstaller_path
     assert error is None
-    assert RootProvider.get_root_path() == pyinstaller_path
+    assert RootProvider.get_path() == pyinstaller_path

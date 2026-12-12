@@ -13,7 +13,7 @@ class RootProvider:
     def initialize(cls, project_path: Path) -> tuple[CorePath | None, Exception | None]:
         with cls._LOCK:
             try:
-                if cls.is_root_valid():
+                if cls.is_valid():
                     raise RuntimeError("Root path is initialized.")
                 cls._reset()
                 if not isinstance(project_path, Path):
@@ -35,12 +35,12 @@ class RootProvider:
                 return None, e
 
     @classmethod
-    def is_root_valid(cls) -> bool:
+    def is_valid(cls) -> bool:
         with cls._LOCK:
             return cls._ROOT is not None and cls._ROOT.is_dir()
 
     @classmethod
-    def get_root_path(cls) -> CorePath:
+    def get_path(cls) -> CorePath:
         with cls._LOCK:
             root = cls._ROOT
             if root is None or not root.is_dir():
