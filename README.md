@@ -86,6 +86,17 @@ In standard Python execution, `project_path` specifies the application root dire
 
 The `project_path` argument must be a `pathlib.Path` object. In standard Python execution, it must point to an existing directory. The argument is required in all execution modes, even though its value is ignored when running with Nuitka or PyInstaller.
 
+## Tested Environments
+
+The library has been tested on:
+
+| Platform | Standard Python | PyInstaller | Nuitka |
+|---|---|---|---|
+| macOS | Tested | Tested | Tested |
+| Windows | Tested | Onefile / One-dir | Onefile / One-dir |
+
+Linux has not been tested.
+
 ## License
 
 CorePaths is distributed under the MIT License. See the [LICENSE](LICENSE) file for more information.
