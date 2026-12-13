@@ -86,6 +86,39 @@ In standard Python execution, `project_path` specifies the application root dire
 
 The `project_path` argument must be a `pathlib.Path` object. In standard Python execution, it must point to an existing directory. The argument is required in all execution modes, even though its value is ignored when running with Nuitka or PyInstaller.
 
+
+## Command-line interface (CLI)
+
+CorePaths provides a command-line interface for inspecting the package and checking the current working directory.
+
+### Available commands
+
+The CLI commands are available after installing CorePaths.
+
+Show package information:
+
+```bash
+corepaths info
+```
+
+Check the current working directory as the project root:
+
+```bash
+corepaths check
+```
+
+Display the installed package version:
+
+```bash
+corepaths --version
+```
+
+Display available commands and options:
+
+```bash
+corepaths --help
+```
+
 ## Tested Environments
 
 The library has been tested on:

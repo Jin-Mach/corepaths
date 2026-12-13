@@ -8,6 +8,7 @@ from corepaths import RootProvider
 
 
 def main() -> None:
+    """Run the command-line interface."""
     parser = argparse.ArgumentParser()
     package_version = version("corepaths")
     parser.add_argument(
@@ -29,6 +30,11 @@ def main() -> None:
 
 
 def info(package_version: str) -> None:
+    """Display package and environment information.
+
+    Args:
+        package_version: Installed package version.
+    """
     package_metadata = metadata("corepaths")
     platform_type = sys.platform
     platform_name = "Unknown"
@@ -48,6 +54,10 @@ def info(package_version: str) -> None:
 
 
 def check() -> None:
+    """Check the current working directory as the project root.
+
+    Display root path information, validity, and access permissions.
+    """
     root, error = RootProvider.initialize(Path.cwd())
     if error is not None:
         print("root: not initialized")
