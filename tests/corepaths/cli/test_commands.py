@@ -5,7 +5,7 @@ import pytest
 from pytest import CaptureFixture, MonkeyPatch
 
 from corepaths import CorePath, RootProvider
-from corepaths.cli.commands import check, info
+from corepaths.cli.commands import check, info, main
 
 
 def raise_error(_: CorePath) -> bool:
@@ -140,3 +140,55 @@ def test_check_readable(
         writable: {is_writable}
     """)
     assert captured.out == valid_capture
+
+
+def test_main_help(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]) -> None:
+    monkeypatch.setattr("sys.argv", ["corepaths", "--help"])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 0
+    captured = capsys.readouterr()
+    assert "usage:" in captured.out
+    assert "info" in captured.out
+    assert "check" in captured.out
+
+
+def test_main_version(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]) -> None:
+    package = "corepaths"
+    version = "0.1.0"
+    monkeypatch.setattr("sys.argv", [package, "--version"])
+    monkeypatch.setattr("corepaths.cli.commands.version", lambda _: version)
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 0
+    captured = capsys.readouterr()
+    assert f"{package} {version}" == captured.out.strip()
+
+
+def test_main_info(monkeypatch: MonkeyPatch) -> None:
+    package_version = "0.1.0"
+    called = []
+    monkeypatch.setattr("sys.argv", ["corepaths", "info"])
+    monkeypatch.setattr("corepaths.cli.commands.version", lambda _: package_version)
+    monkeypatch.setattr(
+        "corepaths.cli.commands.info", lambda version: called.append(version)
+    )
+    main()
+    assert called == [package_version]
+
+
+def test_main_check(monkeypatch: MonkeyPatch) -> None:
+    called = []
+    monkeypatch.setattr("sys.argv", ["corepaths", "check"])
+    monkeypatch.setattr("corepaths.cli.commands.check", lambda: called.append(True))
+    main()
+    assert called == [True]
+
+
+def test_main_no_command(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]) -> None:
+    monkeypatch.setattr("sys.argv", ["corepaths"])
+    main()
+    captured = capsys.readouterr()
+    assert "usage:" in captured.out
+    assert "info" in captured.out
+    assert "check" in captured.out
