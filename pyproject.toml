@@ -14,6 +14,9 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = []
 
+[project.scripts]
+corepaths = "corepaths.cli.commands:main"
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
