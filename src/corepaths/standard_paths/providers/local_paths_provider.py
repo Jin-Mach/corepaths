@@ -1,6 +1,7 @@
 import sys
 
 from corepaths.paths.core_path import CorePath
+from corepaths.standard_paths.paths_data import PathsData
 from corepaths.standard_paths.platforms.local_platforms import (
     get_darwin_local,
     get_linux_local,
@@ -23,10 +24,10 @@ class LocalPathsProvider:
             if cls._PATH is not None:
                 return False, RuntimeError("Local paths are already initialized")
             cls._reset()
-            path = cls._set_path(dir_name)
+            path, paths_data = cls._set_path(dir_name)
             if not path.is_valid:
                 raise RuntimeError("Local path is not valid")
-            cls._set_paths(path, create_sub_dirs)
+            cls._set_paths(paths_data, dir_name, create_sub_dirs)
             return True, None
         except Exception as e:
             cls._reset()
@@ -72,26 +73,30 @@ class LocalPathsProvider:
         return logs
 
     @classmethod
-    def _set_path(cls, dir_name: str) -> CorePath:
+    def _set_path(cls, dir_name: str) -> tuple[CorePath, PathsData]:
         platform = LocalPathsProvider._get_platform()
         if not LocalPathsProvider._is_platform_valid(platform):
             raise RuntimeError(f"Platform: {platform} is not supported")
         if platform == "win32":
-            local_path = get_windows_local()
+            paths_data = get_windows_local()
         elif platform == "darwin":
-            local_path = get_darwin_local()
+            paths_data = get_darwin_local()
         else:
-            local_path = get_linux_local()
-        cls._PATH = local_path / dir_name
+            paths_data = get_linux_local()
+        if paths_data is None:
+            raise RuntimeError("Local paths data is not initialized")
+        cls._PATH = paths_data.path / dir_name
         cls._PATH.mkdir(parents=True, exist_ok=True)
-        return cls._PATH
+        return cls._PATH, paths_data
 
     @classmethod
-    def _set_paths(cls, local_path: CorePath, create_sub_dirs: bool) -> None:
-        cls._CONFIG = local_path / "config"
-        cls._DATA = local_path / "data"
-        cls._CACHE = local_path / "cache"
-        cls._LOGS = local_path / "logs"
+    def _set_paths(
+        cls, paths_data: PathsData, dir_name: str, create_sub_dirs: bool
+    ) -> None:
+        cls._CONFIG = paths_data.config / dir_name
+        cls._DATA = paths_data.data / dir_name
+        cls._CACHE = paths_data.cache / dir_name
+        cls._LOGS = paths_data.logs / dir_name
         if create_sub_dirs:
             for path in (cls._CONFIG, cls._DATA, cls._CACHE, cls._LOGS):
                 path.mkdir(parents=True, exist_ok=True)
