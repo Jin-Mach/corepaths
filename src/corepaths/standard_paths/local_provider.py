@@ -2,7 +2,7 @@ import re
 from threading import RLock
 
 from corepaths.standard_paths.paths_data import PathsData
-from corepaths.standard_paths.providers.local_paths_provider import LocalPathsProvider
+from corepaths.standard_paths.providers.local_paths_provider import _LocalPathsProvider
 
 
 class LocalProvider:
@@ -30,13 +30,13 @@ class LocalProvider:
                 return True, None
             except Exception as e:
                 cls._reset()
-                LocalPathsProvider._reset()
+                _LocalPathsProvider._reset()
                 return False, e
 
     @classmethod
     def is_valid(cls) -> bool:
         with cls._LOCK:
-            return cls._PATHS is not None and LocalPathsProvider.is_valid()
+            return cls._PATHS is not None and _LocalPathsProvider.is_valid()
 
     @classmethod
     def get_paths(cls) -> PathsData:
@@ -48,17 +48,17 @@ class LocalProvider:
 
     @classmethod
     def _set_paths(cls, dir_name: str, create_sub_dirs: bool) -> None:
-        state, error = LocalPathsProvider.initialize(dir_name, create_sub_dirs)
+        state, error = _LocalPathsProvider.initialize(dir_name, create_sub_dirs)
         if not state:
             if error is None:
                 raise RuntimeError("Paths initialization failed")
             raise error
         cls._PATHS = PathsData(
-            path=LocalPathsProvider.get_path(),
-            config=LocalPathsProvider.get_config(),
-            data=LocalPathsProvider.get_data(),
-            cache=LocalPathsProvider.get_cache(),
-            logs=LocalPathsProvider.get_logs(),
+            path=_LocalPathsProvider.get_path(),
+            config=_LocalPathsProvider.get_config(),
+            data=_LocalPathsProvider.get_data(),
+            cache=_LocalPathsProvider.get_cache(),
+            logs=_LocalPathsProvider.get_logs(),
         )
 
     @classmethod

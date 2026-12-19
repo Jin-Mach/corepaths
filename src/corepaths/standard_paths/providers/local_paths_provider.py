@@ -9,7 +9,7 @@ from corepaths.standard_paths.platforms.local_platforms import (
 )
 
 
-class LocalPathsProvider:
+class _LocalPathsProvider:
     _PATH: CorePath | None = None
     _CONFIG: CorePath | None = None
     _DATA: CorePath | None = None
@@ -84,8 +84,8 @@ class LocalPathsProvider:
 
     @classmethod
     def _set_path(cls, dir_name: str) -> tuple[CorePath, PathsData]:
-        platform = LocalPathsProvider._get_platform()
-        if not LocalPathsProvider._is_platform_valid(platform):
+        platform = _LocalPathsProvider._get_platform()
+        if not _LocalPathsProvider._is_platform_valid(platform):
             raise RuntimeError(f"Platform: {platform} is not supported")
         if platform == "win32":
             paths_data = get_windows_local()
