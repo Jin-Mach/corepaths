@@ -1,9 +1,10 @@
 import argparse
 import platform
 import sys
-from importlib.metadata import distribution, metadata, version
+from importlib.metadata import metadata, version
 from pathlib import Path
 
+import corepaths
 from corepaths import RootProvider
 
 
@@ -50,7 +51,7 @@ def info(package_version: str) -> None:
     print("python:", package_metadata["requires-python"])
     print("platform:", platform_name)
     print("architecture:", platform.machine())
-    print("location:", distribution("corepaths").locate_file("corepaths"))
+    print("location:", Path(corepaths.__file__).parent)
 
 
 def check() -> None:
@@ -58,16 +59,22 @@ def check() -> None:
 
     Display root path information, validity, and access permissions.
     """
-    root, error = RootProvider.initialize(Path.cwd())
+    try:
+        current_path = Path.cwd()
+    except OSError as e:
+        print("root: not initialized")
+        print("error:", str(e))
+        sys.exit(1)
+    root, error = RootProvider.initialize(current_path)
     if error is not None:
         print("root: not initialized")
         print("error:", str(error))
-        return
+        sys.exit(1)
     is_valid = root.is_valid
     if not is_valid:
         print("root:", root)
         print("valid:", is_valid)
-        return
+        sys.exit(1)
     is_readable = root.is_readable
     print("root:", root)
     print("valid:", is_valid)

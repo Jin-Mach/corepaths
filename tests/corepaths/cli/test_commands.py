@@ -1,5 +1,6 @@
 from pathlib import Path
 from textwrap import dedent
+from unittest.mock import Mock
 
 import pytest
 from pytest import CaptureFixture, MonkeyPatch
@@ -64,16 +65,34 @@ def test_check_ok(
     assert captured.out == valid_capture
 
 
+def test_check_path_cwd_error(
+    monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
+) -> None:
+    error = OSError("Unable to get current working directory")
+    monkeypatch.setattr("corepaths.cli.commands.Path.cwd", Mock(side_effect=error))
+    with pytest.raises(SystemExit) as exc_info:
+        check()
+    assert exc_info.value.code == 1
+    captured = capsys.readouterr()
+    valid_capture = dedent(f"""\
+        root: not initialized
+        error: {error}
+    """)
+    assert captured.out == valid_capture
+
+
 def test_check_initialize_error(
     monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
 ) -> None:
     error = RuntimeError("Root path is initialized.")
     monkeypatch.setattr(RootProvider, "initialize", lambda _: (None, error))
-    check()
+    with pytest.raises(SystemExit) as exc_info:
+        check()
+    assert exc_info.value.code == 1
     captured = capsys.readouterr()
     valid_capture = dedent(f"""\
         root: not initialized
-        error: {error!s}
+        error: {error}
     """)
     assert captured.out == valid_capture
 
@@ -85,7 +104,9 @@ def test_check_is_not_valid(
     core_path = CorePath(test_path)
     is_valid = False
     monkeypatch.setattr(RootProvider, "initialize", lambda _: (core_path, None))
-    check()
+    with pytest.raises(SystemExit) as exc_info:
+        check()
+    assert exc_info.value.code == 1
     captured = capsys.readouterr()
     valid_capture = dedent(f"""\
         root: {test_path}
