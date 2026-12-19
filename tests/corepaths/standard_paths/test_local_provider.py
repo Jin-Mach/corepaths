@@ -139,6 +139,32 @@ def test_initialize_resets_state_after_internal_failure(
     assert _LocalPathsProvider._LOGS is None
 
 
+def test_initialize_resets_state_after_mkdir_failure(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+) -> None:
+    reset_local_provider(monkeypatch)
+    cache_path = tmp_path / "cache"
+    cache_path.write_text("block mkdir")
+    paths_data = PathsData(
+        path=CorePath(tmp_path / "darwin"),
+        config=CorePath(tmp_path / "config"),
+        data=CorePath(tmp_path / "data"),
+        cache=CorePath(cache_path),
+        logs=CorePath(tmp_path / "logs"),
+    )
+    monkeypatch.setattr(_LocalPathsProvider, "_get_platform", lambda: "darwin")
+    monkeypatch.setattr(local_paths_provider, "get_darwin_local", lambda: paths_data)
+    initialized, error = LocalProvider.initialize("my_app", True)
+    assert initialized is False
+    assert isinstance(error, OSError)
+    assert LocalProvider._PATHS is None
+    assert _LocalPathsProvider._PATH is None
+    assert _LocalPathsProvider._CONFIG is None
+    assert _LocalPathsProvider._DATA is None
+    assert _LocalPathsProvider._CACHE is None
+    assert _LocalPathsProvider._LOGS is None
+
+
 def reset_local_provider(monkeypatch: MonkeyPatch) -> None:
     monkeypatch.setattr(LocalProvider, "_PATHS", None)
     monkeypatch.setattr(_LocalPathsProvider, "_PATH", None)
