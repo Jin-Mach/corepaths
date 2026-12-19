@@ -25,6 +25,7 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/corepaths"]
+artifacts = ["src/corepaths/py.typed"]
 
 [tool.hatch.build.targets.sdist]
 only-include = [
