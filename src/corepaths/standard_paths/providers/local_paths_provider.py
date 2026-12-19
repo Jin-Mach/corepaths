@@ -15,15 +15,17 @@ class LocalPathsProvider:
     _DATA: CorePath | None = None
     _CACHE: CorePath | None = None
     _LOGS: CorePath | None = None
+    _CREATE_SUBDIRS: bool = False
 
     @classmethod
     def initialize(
         cls, dir_name: str, create_sub_dirs: bool
     ) -> tuple[bool, Exception | None]:
         try:
-            if cls._PATH is not None:
+            if cls._PATH is not None and cls.is_valid():
                 return False, RuntimeError("Local paths are already initialized")
             cls._reset()
+            cls._CREATE_SUBDIRS = create_sub_dirs
             path, paths_data = cls._set_path(dir_name)
             if not path.is_valid:
                 raise RuntimeError("Local path is not valid")
@@ -35,7 +37,15 @@ class LocalPathsProvider:
 
     @classmethod
     def is_valid(cls) -> bool:
-        return cls._PATH is not None and cls._PATH.is_valid
+        valid = cls._PATH is not None and cls._PATH.is_valid
+        if cls._CREATE_SUBDIRS:
+            dirs_valid = True
+            for path in (cls._CONFIG, cls._DATA, cls._CACHE, cls._LOGS):
+                if path is None or not path.is_valid:
+                    dirs_valid = False
+                    break
+            valid = valid and dirs_valid
+        return valid
 
     @classmethod
     def get_path(cls) -> CorePath:
@@ -108,6 +118,7 @@ class LocalPathsProvider:
         cls._DATA = None
         cls._CACHE = None
         cls._LOGS = None
+        cls._CREATE_SUBDIRS = False
 
     @staticmethod
     def _get_platform() -> str:

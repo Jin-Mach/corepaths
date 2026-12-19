@@ -15,7 +15,7 @@ class LocalProvider:
     ) -> tuple[bool, Exception | None]:
         with cls._LOCK:
             try:
-                if cls._PATHS is not None:
+                if cls._PATHS is not None and cls.is_valid():
                     return False, RuntimeError("Local paths are already initialized")
                 cls._reset()
                 if not isinstance(dir_name, str):
@@ -36,7 +36,7 @@ class LocalProvider:
     @classmethod
     def is_valid(cls) -> bool:
         with cls._LOCK:
-            return cls._PATHS is not None and cls._PATHS.path.is_valid
+            return cls._PATHS is not None and LocalPathsProvider.is_valid()
 
     @classmethod
     def get_paths(cls) -> PathsData:

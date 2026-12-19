@@ -82,6 +82,7 @@ def test_initialize_when_already_initialized(
         logs=CorePath(tmp_path / "logs"),
     )
     monkeypatch.setattr(LocalPathsProvider, "initialize", lambda *args: (True, None))
+    monkeypatch.setattr(LocalPathsProvider, "is_valid", lambda *args: True)
     monkeypatch.setattr(LocalPathsProvider, "get_path", lambda: paths_data.path)
     monkeypatch.setattr(LocalPathsProvider, "get_config", lambda: paths_data.config)
     monkeypatch.setattr(LocalPathsProvider, "get_data", lambda: paths_data.data)
