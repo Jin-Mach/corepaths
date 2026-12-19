@@ -18,9 +18,13 @@ class CorePath(Path):
     @property
     def is_readable(self) -> bool:
         """Check if the path is readable."""
+        if self.is_dir():
+            return os.access(self, os.R_OK | os.X_OK)
         return os.access(self, os.R_OK)
 
     @property
     def is_writable(self) -> bool:
         """Check if the path is writable."""
+        if self.is_dir():
+            return os.access(self, os.W_OK | os.X_OK)
         return os.access(self, os.W_OK)

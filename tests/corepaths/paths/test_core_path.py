@@ -72,22 +72,34 @@ def test_is_empty(tmp_path: Path, path: str, create_path: bool, expected: bool) 
 
 
 @pytest.mark.parametrize(
-    "path, is_dir, expected",
+    "path, is_dir, expected_state, expected",
     [
-        ("readable_dir", True, True),
-        ("readable_file", False, True),
-        ("no_readable_dir", True, False),
-        ("no_readable_file", False, False),
+        ("readable_dir", True, os.R_OK | os.X_OK, True),
+        ("readable_file", False, os.R_OK, True),
+        ("no_readable_dir", True, os.R_OK | os.X_OK, False),
+        ("no_readable_file", False, os.R_OK, False),
+        (
+            "directory_without_execute_permission",
+            True,
+            os.R_OK | os.X_OK,
+            False,
+        ),
     ],
     ids=[
         "readable_dir",
         "readable_file",
         "no_readable_dir",
         "no_readable_file",
+        "directory_without_execute_permission",
     ],
 )
 def test_is_readable(
-    tmp_path: Path, monkeypatch: MonkeyPatch, path: str, is_dir: bool, expected: bool
+    tmp_path: Path,
+    monkeypatch: MonkeyPatch,
+    path: str,
+    is_dir: bool,
+    expected_state: int,
+    expected: bool,
 ) -> None:
     test_path = CorePath(tmp_path) / path
     if is_dir:
@@ -98,29 +110,41 @@ def test_is_readable(
         os,
         "access",
         lambda path_arg, state_arg: _fake_os_access(
-            path_arg, state_arg, test_path, os.R_OK, expected
+            path_arg, state_arg, test_path, expected_state, expected
         ),
     )
     assert test_path.is_readable == expected
 
 
 @pytest.mark.parametrize(
-    "path, is_dir, expected",
+    "path, is_dir, expected_state, expected",
     [
-        ("readable_dir", True, True),
-        ("readable_file", False, True),
-        ("no_readable_dir", True, False),
-        ("no_readable_file", False, False),
+        ("writable_dir", True, os.W_OK | os.X_OK, True),
+        ("writable_file", False, os.W_OK, True),
+        ("no_writable_dir", True, os.W_OK | os.X_OK, False),
+        ("no_writable_file", False, os.W_OK, False),
+        (
+            "directory_without_execute_permission",
+            True,
+            os.W_OK | os.X_OK,
+            False,
+        ),
     ],
     ids=[
-        "readable_dir",
-        "readable_file",
-        "no_readable_dir",
-        "no_readable_file",
+        "writable_dir",
+        "writable_file",
+        "no_writable_dir",
+        "no_writable_file",
+        "directory_without_execute_permission",
     ],
 )
 def test_is_writable(
-    tmp_path: Path, monkeypatch: MonkeyPatch, path: str, is_dir: bool, expected: bool
+    tmp_path: Path,
+    monkeypatch: MonkeyPatch,
+    path: str,
+    is_dir: bool,
+    expected_state: int,
+    expected: bool,
 ) -> None:
     test_path = CorePath(tmp_path) / path
     if is_dir:
@@ -131,7 +155,7 @@ def test_is_writable(
         os,
         "access",
         lambda path_arg, state_arg: _fake_os_access(
-            path_arg, state_arg, test_path, os.W_OK, expected
+            path_arg, state_arg, test_path, expected_state, expected
         ),
     )
     assert test_path.is_writable == expected
