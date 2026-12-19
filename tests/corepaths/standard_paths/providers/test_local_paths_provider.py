@@ -44,10 +44,18 @@ def test_initialize_windows_create_sub_dirs(
     assert error is None
     assert _LocalPathsProvider.is_valid() is True
     assert _LocalPathsProvider.get_path() == CorePath(tmp_path / "windows" / "my_app")
-    assert _LocalPathsProvider.get_config() == CorePath(tmp_path / "config" / "my_app")
-    assert _LocalPathsProvider.get_data() == CorePath(tmp_path / "data" / "my_app")
-    assert _LocalPathsProvider.get_cache() == CorePath(tmp_path / "cache" / "my_app")
-    assert _LocalPathsProvider.get_logs() == CorePath(tmp_path / "logs" / "my_app")
+    assert _LocalPathsProvider.get_config() == CorePath(
+        tmp_path / "config" / "my_app" / "config"
+    )
+    assert _LocalPathsProvider.get_data() == CorePath(
+        tmp_path / "data" / "my_app" / "data"
+    )
+    assert _LocalPathsProvider.get_cache() == CorePath(
+        tmp_path / "cache" / "my_app" / "cache"
+    )
+    assert _LocalPathsProvider.get_logs() == CorePath(
+        tmp_path / "logs" / "my_app" / "logs"
+    )
     assert _LocalPathsProvider.get_path().is_dir()
     assert _LocalPathsProvider.get_config().is_dir()
     assert _LocalPathsProvider.get_data().is_dir()
@@ -104,10 +112,18 @@ def test_initialize_linux(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
     assert error is None
     assert _LocalPathsProvider.is_valid() is True
     assert _LocalPathsProvider.get_path() == CorePath(tmp_path / "linux" / "my_app")
-    assert _LocalPathsProvider.get_config() == CorePath(tmp_path / "config" / "my_app")
-    assert _LocalPathsProvider.get_data() == CorePath(tmp_path / "data" / "my_app")
-    assert _LocalPathsProvider.get_cache() == CorePath(tmp_path / "cache" / "my_app")
-    assert _LocalPathsProvider.get_logs() == CorePath(tmp_path / "logs" / "my_app")
+    assert _LocalPathsProvider.get_config() == CorePath(
+        tmp_path / "config" / "my_app" / "config"
+    )
+    assert _LocalPathsProvider.get_data() == CorePath(
+        tmp_path / "data" / "my_app" / "data"
+    )
+    assert _LocalPathsProvider.get_cache() == CorePath(
+        tmp_path / "cache" / "my_app" / "cache"
+    )
+    assert _LocalPathsProvider.get_logs() == CorePath(
+        tmp_path / "logs" / "my_app" / "logs"
+    )
     assert _LocalPathsProvider.get_path().is_dir()
     assert _LocalPathsProvider.get_config().is_dir()
     assert _LocalPathsProvider.get_data().is_dir()

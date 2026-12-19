@@ -82,7 +82,7 @@ paths = LocalProvider.get_paths()
 print(paths.path)
 ```
 
-The provider selects platform-specific base paths and adds `dir_name` to each path. The `path` directory is created during initialization. `create_sub_dirs` is `False` by default; when set to `True`, the `config`, `data`, `cache`, and `logs` directories are created as well.
+The provider selects platform-specific base paths and adds `dir_name` to each path. The `path` directory is always created during initialization. By default, `create_sub_dirs` is `False`. When set to `True`, an additional subdirectory is created inside each path: `config`, `data`, `cache`, and `logs`, respectively.
 
 | Path | Description |
 |---|---|
@@ -121,7 +121,7 @@ The `project_path` argument must be a `pathlib.Path` object. In standard Python 
 | `is_valid()` | Checks whether the local application paths are initialized and valid. |
 | `get_paths()` | Returns the initialized paths as a `PathsData` object. Raises `RuntimeError` if they are not initialized. |
 
-`dir_name` must contain only letters, numbers, spaces, underscores, and hyphens. Initialization always creates the `path` directory. Set `create_sub_dirs` to `True` to also create the `config`, `data`, `cache`, and `logs` directories.
+`dir_name` must contain only letters, numbers, spaces, underscores, and hyphens. Initialization always creates the `path` directory. When `create_sub_dirs` is `True`, the provider also creates a dedicated subdirectory inside each of the `config`, `data`, `cache`, and `logs` paths.
 
 
 ## Command-line interface (CLI)

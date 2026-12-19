@@ -35,10 +35,10 @@ def test_initialize_successfully_and_pass_create_sub_dirs(
     assert error is None
     assert LocalProvider.get_paths() == PathsData(
         path=CorePath(tmp_path / "darwin" / "my_app"),
-        config=CorePath(tmp_path / "config" / "my_app"),
-        data=CorePath(tmp_path / "data" / "my_app"),
-        cache=CorePath(tmp_path / "cache" / "my_app"),
-        logs=CorePath(tmp_path / "logs" / "my_app"),
+        config=CorePath(tmp_path / "config" / "my_app" / "config"),
+        data=CorePath(tmp_path / "data" / "my_app" / "data"),
+        cache=CorePath(tmp_path / "cache" / "my_app" / "cache"),
+        logs=CorePath(tmp_path / "logs" / "my_app" / "logs"),
     )
     assert LocalProvider.get_paths().config.is_dir()
     assert LocalProvider.get_paths().data.is_dir()

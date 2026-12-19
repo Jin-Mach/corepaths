@@ -117,6 +117,10 @@ class _LocalPathsProvider:
         cls._CACHE = paths_data.cache / dir_name
         cls._LOGS = paths_data.logs / dir_name
         if create_sub_dirs:
+            cls._CONFIG = cls._CONFIG / "config"
+            cls._DATA = cls._DATA / "data"
+            cls._CACHE = cls._CACHE / "cache"
+            cls._LOGS = cls._LOGS / "logs"
             for path in (cls._CONFIG, cls._DATA, cls._CACHE, cls._LOGS):
                 path.mkdir(parents=True, exist_ok=True)
 
