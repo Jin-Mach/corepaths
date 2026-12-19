@@ -10,6 +10,8 @@ from corepaths.standard_paths.platforms.local_platforms import (
 
 
 class _LocalPathsProvider:
+    """Provide platform-specific paths for a local application."""
+
     _PATH: CorePath | None = None
     _CONFIG: CorePath | None = None
     _DATA: CorePath | None = None
@@ -21,6 +23,7 @@ class _LocalPathsProvider:
     def initialize(
         cls, dir_name: str, create_sub_dirs: bool
     ) -> tuple[bool, Exception | None]:
+        """Initialize local paths for an application."""
         try:
             if cls._PATH is not None and cls.is_valid():
                 return False, RuntimeError("Local paths are already initialized")
@@ -37,6 +40,7 @@ class _LocalPathsProvider:
 
     @classmethod
     def is_valid(cls) -> bool:
+        """Check whether the local application paths are initialized and valid."""
         valid = cls._PATH is not None and cls._PATH.is_valid
         if cls._CREATE_SUBDIRS:
             dirs_valid = True
@@ -49,6 +53,7 @@ class _LocalPathsProvider:
 
     @classmethod
     def get_path(cls) -> CorePath:
+        """Get the initialized local application path."""
         path = cls._PATH
         if path is None or not path.is_valid:
             raise RuntimeError("Local path is not initialized.")
@@ -56,6 +61,7 @@ class _LocalPathsProvider:
 
     @classmethod
     def get_config(cls) -> CorePath:
+        """Get the initialized local configuration path."""
         config = cls._CONFIG
         if config is None:
             raise RuntimeError("Local config is not initialized.")
@@ -63,6 +69,7 @@ class _LocalPathsProvider:
 
     @classmethod
     def get_data(cls) -> CorePath:
+        """Get the initialized local data path."""
         data = cls._DATA
         if data is None:
             raise RuntimeError("Local data is not initialized.")
@@ -70,6 +77,7 @@ class _LocalPathsProvider:
 
     @classmethod
     def get_cache(cls) -> CorePath:
+        """Get the initialized local cache path."""
         cache = cls._CACHE
         if cache is None:
             raise RuntimeError("Local cache is not initialized.")
@@ -77,6 +85,7 @@ class _LocalPathsProvider:
 
     @classmethod
     def get_logs(cls) -> CorePath:
+        """Get the initialized local logs path."""
         logs = cls._LOGS
         if logs is None:
             raise RuntimeError("Local logs is not initialized.")

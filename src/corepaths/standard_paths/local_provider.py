@@ -6,6 +6,8 @@ from corepaths.standard_paths.providers.local_paths_provider import _LocalPathsP
 
 
 class LocalProvider:
+    """Provide local application paths for different platforms."""
+
     _PATHS: PathsData | None = None
     _LOCK = RLock()
 
@@ -13,6 +15,17 @@ class LocalProvider:
     def initialize(
         cls, dir_name: str, create_sub_dirs: bool = False
     ) -> tuple[bool, Exception | None]:
+        """Initialize the local application paths.
+
+        Args:
+            dir_name: Application directory name used under the platform paths.
+            create_sub_dirs: Whether to create the additional path directories.
+
+        Returns:
+            A tuple containing:
+                - True and None if initialization succeeds.
+                - False and an exception if initialization fails.
+        """
         with cls._LOCK:
             try:
                 if cls._PATHS is not None and cls.is_valid():
@@ -35,11 +48,17 @@ class LocalProvider:
 
     @classmethod
     def is_valid(cls) -> bool:
+        """Check if the local application paths are initialized and valid."""
         with cls._LOCK:
             return cls._PATHS is not None and _LocalPathsProvider.is_valid()
 
     @classmethod
     def get_paths(cls) -> PathsData:
+        """Get the initialized local application paths.
+
+        Raises:
+            RuntimeError: If the local application paths are not initialized.
+        """
         with cls._LOCK:
             paths = cls._PATHS
             if paths is None:

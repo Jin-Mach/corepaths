@@ -2,12 +2,13 @@
 
 Simple cross-platform application path management for Python.
 
-CorePaths is a Python library providing extended path handling and application root directory detection across different execution environments.
+CorePaths is a Python library for extended path handling, application root detection, and platform-specific local application paths.
 
 ## Features
 
 - Extended `pathlib.Path` functionality through `CorePath`.
 - Application root directory detection through `RootProvider`.
+- Standard local application paths through `LocalProvider`.
 - Support for standard Python execution.
 - Support for applications bundled with Nuitka.
 - Support for applications bundled with PyInstaller.
@@ -37,7 +38,7 @@ uv add corepaths
 `CorePath` extends `pathlib.Path` with additional properties for checking directory status and access permissions.
 
 ```python
-from corepaths.paths.core_path import CorePath
+from corepaths import CorePath
 
 path = CorePath("/path/to/directory")
 
@@ -53,7 +54,7 @@ print(path.is_writable)
 
 ```python
 from pathlib import Path
-from corepaths.root.root_provider import RootProvider
+from corepaths import RootProvider
 
 root, error = RootProvider.initialize(Path("/path/to/my_project"))
 
@@ -64,6 +65,32 @@ print(root)
 ```
 
 In standard Python execution, `project_path` specifies the application root directory. When running with Nuitka or PyInstaller, `project_path` is ignored and the application root directory is determined automatically.
+
+### LocalProvider
+
+`LocalProvider` provides standard local paths for an application. Initialize it with an application directory name:
+
+```python
+from corepaths import LocalProvider
+
+initialized, error = LocalProvider.initialize("my_app", create_sub_dirs=True)
+
+if error is not None:
+    raise error
+
+paths = LocalProvider.get_paths()
+print(paths.path)
+```
+
+The provider selects platform-specific base paths and adds `dir_name` to each path. The `path` directory is created during initialization. `create_sub_dirs` is `False` by default; when set to `True`, the `config`, `data`, `cache`, and `logs` directories are created as well.
+
+| Path | Description |
+|---|---|
+| `path` | Application directory. |
+| `config` | Application configuration directory. |
+| `data` | Application data directory. |
+| `cache` | Application cache directory. |
+| `logs` | Application log directory. |
 
 ## API Reference
 
@@ -85,6 +112,16 @@ In standard Python execution, `project_path` specifies the application root dire
 | `get_path()` | Returns the initialized application root directory. Raises `RuntimeError` if it is not initialized or is invalid. |
 
 The `project_path` argument must be a `pathlib.Path` object. In standard Python execution, it must point to an existing directory. The argument is required in all execution modes, even though its value is ignored when running with Nuitka or PyInstaller.
+
+### LocalProvider
+
+| Method | Description |
+|---|---|
+| `initialize(dir_name, create_sub_dirs=False)` | Initializes the local application paths. Returns `(True, None)` on success or `(False, Exception)` on failure. |
+| `is_valid()` | Checks whether the local application paths are initialized and valid. |
+| `get_paths()` | Returns the initialized paths as a `PathsData` object. Raises `RuntimeError` if they are not initialized. |
+
+`dir_name` must contain only letters, numbers, spaces, underscores, and hyphens. Initialization always creates the `path` directory. Set `create_sub_dirs` to `True` to also create the `config`, `data`, `cache`, and `logs` directories.
 
 
 ## Command-line interface (CLI)
@@ -125,8 +162,8 @@ The library has been tested on:
 
 | Platform | Standard Python | PyInstaller | Nuitka |
 |---|---|---|---|
-| macOS | Tested | Tested | Tested |
-| Windows | Tested | Onefile / One-dir | Onefile / One-dir |
+| macOS | Not tested | Not tested | Not tested |
+| Windows | Not tested| Not tested| Not tested |
 
 Linux has not been tested.
 

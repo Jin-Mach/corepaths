@@ -6,6 +6,11 @@ from corepaths.standard_paths.paths_data import PathsData
 
 
 def get_windows_local() -> PathsData | None:
+    """Get the standard local paths from the Windows local app data directory.
+
+    Returns:
+        PathsData if LOCALAPPDATA is an absolute path, or None otherwise.
+    """
     app_data = os.environ.get("LOCALAPPDATA")
     if not app_data:
         return None
@@ -22,6 +27,7 @@ def get_windows_local() -> PathsData | None:
 
 
 def get_darwin_local() -> PathsData:
+    """Get the standard local paths for macOS."""
     home = Path.home()
     application_support = home / "Library" / "Application Support"
     cache = home / "Library" / "Caches"
@@ -36,6 +42,7 @@ def get_darwin_local() -> PathsData:
 
 
 def get_linux_local() -> PathsData:
+    """Get the standard local paths for Linux using XDG base directories."""
     home = Path.home()
     config = _get_xdg_path("XDG_CONFIG_HOME", home / ".config")
     data = _get_xdg_path("XDG_DATA_HOME", home / ".local" / "share")
