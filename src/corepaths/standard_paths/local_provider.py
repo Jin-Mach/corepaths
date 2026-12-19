@@ -37,6 +37,7 @@ class LocalProvider:
                     raise ValueError(
                         "dir_name must contain only alphanumeric characters, underscores and hyphens"
                     )
+                LocalProvider._check_reserved(dir_name)
                 if not isinstance(create_sub_dirs, bool):
                     raise TypeError("create_sub_dirs must be a bool")
                 cls._set_paths(dir_name, create_sub_dirs)
@@ -57,12 +58,12 @@ class LocalProvider:
         """Get the initialized local application paths.
 
         Raises:
-            RuntimeError: If the local application paths are not initialized.
+            RuntimeError: If the local application paths are not initialized or valid.
         """
         with cls._LOCK:
             paths = cls._PATHS
-            if paths is None:
-                raise RuntimeError("Local paths are not initialized.")
+            if paths is None or not cls.is_valid():
+                raise RuntimeError("Local paths are not initialized or valid.")
             return paths
 
     @classmethod
@@ -83,3 +84,18 @@ class LocalProvider:
     @classmethod
     def _reset(cls) -> None:
         cls._PATHS = None
+
+    @staticmethod
+    def _check_reserved(dir_name: str) -> None:
+        reserved_names = {
+            "CON",
+            "PRN",
+            "AUX",
+            "NUL",
+        }
+        for number in range(1, 10):
+            reserved_names.add(f"COM{number}")
+            reserved_names.add(f"LPT{number}")
+        name = dir_name.split(".")[0].upper()
+        if name in reserved_names:
+            raise ValueError("dir_name cannot be a reserved Windows name")

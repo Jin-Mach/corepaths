@@ -249,6 +249,27 @@ def test_is_valid_when_path_no_longer_exists(
         _LocalPathsProvider.get_path()
 
 
+def test_initialize_when_path_is_not_writable(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+) -> None:
+    reset_local_paths_provider(monkeypatch)
+    monkeypatch.setattr(_LocalPathsProvider, "_get_platform", lambda: "win32")
+    paths_data = PathsData(
+        path=CorePath(tmp_path / "windows"),
+        config=CorePath(tmp_path / "config"),
+        data=CorePath(tmp_path / "data"),
+        cache=CorePath(tmp_path / "cache"),
+        logs=CorePath(tmp_path / "logs"),
+    )
+    monkeypatch.setattr(local_paths_provider, "get_windows_local", lambda: paths_data)
+    monkeypatch.setattr(CorePath, "is_writable", property(lambda self: False))
+    initialized, error = _LocalPathsProvider.initialize("my_app", False)
+    assert initialized is False
+    assert isinstance(error, PermissionError)
+    assert str(error) == "Local path is not writable"
+    assert _LocalPathsProvider.is_valid() is False
+
+
 def reset_local_paths_provider(monkeypatch: MonkeyPatch) -> None:
     monkeypatch.setattr(_LocalPathsProvider, "_PATH", None)
     monkeypatch.setattr(_LocalPathsProvider, "_CONFIG", None)

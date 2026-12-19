@@ -29,6 +29,8 @@ def get_windows_local() -> PathsData | None:
 def get_darwin_local() -> PathsData:
     """Get the standard local paths for macOS."""
     home = Path.home()
+    if not home.is_absolute():
+        raise ValueError("Home directory must be an absolute path.")
     application_support = home / "Library" / "Application Support"
     cache = home / "Library" / "Caches"
     logs = home / "Library" / "Logs"
@@ -44,6 +46,8 @@ def get_darwin_local() -> PathsData:
 def get_linux_local() -> PathsData:
     """Get the standard local paths for Linux using XDG base directories."""
     home = Path.home()
+    if not home.is_absolute():
+        raise ValueError("Home directory must be an absolute path.")
     config = _get_xdg_path("XDG_CONFIG_HOME", home / ".config")
     data = _get_xdg_path("XDG_DATA_HOME", home / ".local" / "share")
     cache = _get_xdg_path("XDG_CACHE_HOME", home / ".cache")

@@ -17,6 +17,27 @@ def test_get_paths_before_initialization(monkeypatch: MonkeyPatch) -> None:
         LocalProvider.get_paths()
 
 
+def test_get_paths_after_root_directory_removed(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+) -> None:
+    reset_local_provider(monkeypatch)
+    paths_data = PathsData(
+        path=CorePath(tmp_path / "darwin"),
+        config=CorePath(tmp_path / "config"),
+        data=CorePath(tmp_path / "data"),
+        cache=CorePath(tmp_path / "cache"),
+        logs=CorePath(tmp_path / "logs"),
+    )
+    monkeypatch.setattr(_LocalPathsProvider, "_get_platform", lambda: "darwin")
+    monkeypatch.setattr(local_paths_provider, "get_darwin_local", lambda: paths_data)
+    initialized, error = LocalProvider.initialize("my_app")
+    assert initialized is True
+    assert error is None
+    LocalProvider.get_paths().path.rmdir()
+    with pytest.raises(RuntimeError):
+        LocalProvider.get_paths()
+
+
 def test_initialize_successfully_and_pass_create_sub_dirs(
     monkeypatch: MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -76,6 +97,32 @@ def test_initialize_with_non_string_dir_name(monkeypatch: MonkeyPatch) -> None:
 def test_initialize_with_invalid_dir_name(monkeypatch: MonkeyPatch) -> None:
     reset_local_provider(monkeypatch)
     initialized, error = LocalProvider.initialize("my/app", False)
+    assert initialized is False
+    assert isinstance(error, ValueError)
+
+
+@pytest.mark.parametrize(
+    "dir_name",
+    [
+        "CON",
+        "PRN",
+        "AUX",
+        "NUL",
+        "COM1",
+        "COM9",
+        "LPT1",
+        "LPT9",
+        "con",
+        "Com1",
+        "Lpt9",
+        "CON.txt",
+    ],
+)
+def test_initialize_with_reserved_dir_name(
+    monkeypatch: MonkeyPatch, dir_name: str
+) -> None:
+    reset_local_provider(monkeypatch)
+    initialized, error = LocalProvider.initialize(dir_name)
     assert initialized is False
     assert isinstance(error, ValueError)
 

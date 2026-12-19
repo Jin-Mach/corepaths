@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pytest import MonkeyPatch
+from pytest import MonkeyPatch, raises
 
 from corepaths.standard_paths.platforms.local_platforms import (
     _get_xdg_path,
@@ -51,6 +51,12 @@ def test_get_darwin_local(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
     assert result.logs == tmp_path / "Library" / "Logs"
 
 
+def test_get_darwin_local_relative_home(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.setattr(Path, "home", lambda: Path("relative/home"))
+    with raises(ValueError, match="Home directory must be an absolute path."):
+        get_darwin_local()
+
+
 def test_get_linux_local(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     for name in (
@@ -66,6 +72,12 @@ def test_get_linux_local(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:
     assert result.data == tmp_path / ".local" / "share"
     assert result.cache == tmp_path / ".cache"
     assert result.logs == tmp_path / ".local" / "state"
+
+
+def test_get_linux_local_relative_home(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.setattr(Path, "home", lambda: Path("relative/home"))
+    with raises(ValueError, match="Home directory must be an absolute path."):
+        get_linux_local()
 
 
 def test_get_linux_local_xdg_paths(monkeypatch: MonkeyPatch, tmp_path: Path) -> None:

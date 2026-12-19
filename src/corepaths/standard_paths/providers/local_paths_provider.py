@@ -32,6 +32,8 @@ class _LocalPathsProvider:
             path, paths_data = cls._set_path(dir_name)
             if not path.is_valid:
                 raise RuntimeError("Local path is not valid")
+            if not path.is_writable:
+                raise PermissionError("Local path is not writable")
             cls._set_paths(paths_data, dir_name, create_sub_dirs)
             return True, None
         except Exception as e:
