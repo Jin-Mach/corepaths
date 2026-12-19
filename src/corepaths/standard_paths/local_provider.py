@@ -33,9 +33,10 @@ class LocalProvider:
                 cls._reset()
                 if not isinstance(dir_name, str):
                     raise TypeError("dir_name must be a string")
+                dir_name = dir_name.strip()
                 if re.fullmatch(r"[a-zA-Z0-9 _-]+", dir_name) is None:
                     raise ValueError(
-                        "dir_name must contain only alphanumeric characters, underscores and hyphens"
+                        "dir_name must contain only alphanumeric characters, spaces, underscores and hyphens"
                     )
                 LocalProvider._check_reserved(dir_name)
                 if not isinstance(create_sub_dirs, bool):
