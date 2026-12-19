@@ -161,9 +161,9 @@ corepaths --help
 The library has been tested on:
 
 | Platform | Standard Python | PyInstaller | Nuitka |
-|---|---|---|---|
-| macOS | Not tested | Not tested | Not tested |
-| Windows | Not tested| Not tested| Not tested |
+|----------|-----------------|----------------------------|----------------------------|
+| macOS | Passed| Passed (one-file, one-dir) | Passed (one-file, one-dir) |
+| Windows | Passed| Passed (one-file, one-dir) | Passed (one-file, one-dir) |
 
 Linux has not been tested.
 
