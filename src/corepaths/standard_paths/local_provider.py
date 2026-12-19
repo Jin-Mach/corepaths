@@ -20,7 +20,7 @@ class LocalProvider:
                 cls._reset()
                 if not isinstance(dir_name, str):
                     raise TypeError("dir_name must be a string")
-                if re.fullmatch(r"[a-zA-Z0-9_-]+", dir_name) is None:
+                if re.fullmatch(r"[a-zA-Z0-9 _-]+", dir_name) is None:
                     raise ValueError(
                         "dir_name must contain only alphanumeric characters, underscores and hyphens"
                     )

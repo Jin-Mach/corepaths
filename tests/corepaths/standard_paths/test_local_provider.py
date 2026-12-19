@@ -47,6 +47,25 @@ def test_initialize_successfully_and_pass_create_sub_dirs(
     assert LocalProvider.is_valid() is True
 
 
+def test_initialize_with_spaces_in_dir_name(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+) -> None:
+    reset_local_provider(monkeypatch)
+    paths_data = PathsData(
+        path=CorePath(tmp_path / "darwin"),
+        config=CorePath(tmp_path / "config"),
+        data=CorePath(tmp_path / "data"),
+        cache=CorePath(tmp_path / "cache"),
+        logs=CorePath(tmp_path / "logs"),
+    )
+    monkeypatch.setattr(_LocalPathsProvider, "_get_platform", lambda: "darwin")
+    monkeypatch.setattr(local_paths_provider, "get_darwin_local", lambda: paths_data)
+    initialized, error = LocalProvider.initialize("My App", False)
+    assert initialized is True
+    assert error is None
+    assert LocalProvider.get_paths().path.name == "My App"
+
+
 def test_initialize_with_non_string_dir_name(monkeypatch: MonkeyPatch) -> None:
     reset_local_provider(monkeypatch)
     initialized, error = LocalProvider.initialize(123, False)
