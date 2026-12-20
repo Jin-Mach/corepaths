@@ -2,13 +2,14 @@
 
 Simple cross-platform application path management for Python.
 
-CorePaths is a Python library for extended path handling, application root detection, and platform-specific local application paths.
+CorePaths is a Python library for extended path handling, application root detection, and platform-specific application paths.
 
 ## Features
 
 - Extended `pathlib.Path` functionality through `CorePath`.
 - Application root directory detection through `RootProvider`.
 - Standard local application paths through `LocalProvider`.
+- Standard roaming application paths through `RoamingProvider` (Windows only).
 - Support for standard Python execution.
 - Support for applications bundled with Nuitka.
 - Support for applications bundled with PyInstaller.
@@ -92,6 +93,32 @@ The provider selects platform-specific base paths and adds `dir_name` to each pa
 | `cache` | Application cache directory. |
 | `logs` | Application log directory. |
 
+### RoamingProvider
+
+`RoamingProvider` provides Windows roaming application paths using the `%APPDATA%` base path. Initialize it with an application directory name:
+
+```python
+from corepaths import RoamingProvider
+
+initialized, error = RoamingProvider.initialize("my_app", create_sub_dirs=True)
+
+if error is not None:
+    raise error
+
+paths = RoamingProvider.get_paths()
+print(paths.path)
+```
+
+The provider is supported only on Windows. It adds `dir_name` to the roaming base path and returns the same path structure as `LocalProvider`: `path`, `config`, `data`, `cache`, and `logs`. The `path` directory is always created during initialization. By default, `create_sub_dirs` is `False`; when set to `True`, an additional subdirectory is created inside each of the `config`, `data`, `cache`, and `logs` paths.
+
+| Path | Description |
+|---|---|
+| `path` | Application directory. |
+| `config` | Application configuration directory. |
+| `data` | Application data directory. |
+| `cache` | Application cache directory. |
+| `logs` | Application log directory. |
+
 ## API Reference
 
 ### CorePath
@@ -122,6 +149,16 @@ The `project_path` argument must be a `pathlib.Path` object. In standard Python 
 | `get_paths()` | Returns the initialized paths as a `PathsData` object. Raises `RuntimeError` if they are not initialized. |
 
 `dir_name` must contain only letters, numbers, spaces, underscores, and hyphens. Initialization always creates the `path` directory. When `create_sub_dirs` is `True`, the provider also creates a dedicated subdirectory inside each of the `config`, `data`, `cache`, and `logs` paths.
+
+### RoamingProvider
+
+| Method | Description |
+|---|---|
+| `initialize(dir_name, create_sub_dirs=False)` | Initializes the Windows roaming application paths. Returns `(True, None)` on success or `(False, Exception)` on failure. |
+| `is_valid()` | Checks whether the roaming application paths are initialized and valid. |
+| `get_paths()` | Returns the initialized roaming paths as a `PathsData` object. Raises `RuntimeError` if they are not initialized. |
+
+`dir_name` must contain only letters, numbers, spaces, underscores, and hyphens. Initialization uses `%APPDATA%` as the base path and always creates the `path` directory. When `create_sub_dirs` is `True`, the provider also creates a dedicated subdirectory inside each of the `config`, `data`, `cache`, and `logs` paths. `RoamingProvider` is available only on Windows.
 
 
 ## Command-line interface (CLI)
